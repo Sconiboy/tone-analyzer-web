@@ -25,4 +25,22 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Analysis history table to store tone analysis results
+ */
+export const analyses = mysqlTable("analyses", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  messageText: text("messageText").notNull(),
+  messageType: mysqlEnum("messageType", ["sms", "email"]).notNull(),
+  relationship: mysqlEnum("relationship", ["friend", "coworker", "other"]).notNull(),
+  additionalContext: text("additionalContext"),
+  toneResult: text("toneResult").notNull(), // JSON string with analysis results
+  sentiment: mysqlEnum("sentiment", ["positive", "neutral", "negative", "confrontational"]).notNull(),
+  colorCode: varchar("colorCode", { length: 20 }).notNull(), // green, yellow, red
+  suggestedResponses: text("suggestedResponses"), // JSON string with crafted response options
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Analysis = typeof analyses.$inferSelect;
+export type InsertAnalysis = typeof analyses.$inferInsert;
